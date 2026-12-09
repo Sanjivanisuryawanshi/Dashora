@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Clock3, MapPin, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import useCart from '../hooks/useCart.js'
+import useAuth from '../hooks/useAuth.js'
 
 export default function Header({ onOpenCart }) {
   const { itemCount } = useCart()
+  const { user, signOut, storageError } = useAuth()
+  const navigate = useNavigate()
   const [locationOpen, setLocationOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [profileError, setProfileError] = useState('')
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('Indiranagar, Bengaluru')
 
@@ -32,6 +36,17 @@ export default function Header({ onOpenCart }) {
     setLocation(location)
     setLocationOpen(false)
     window.dispatchEvent(new CustomEvent('dashora-location', { detail: location }))
+  }
+
+  function handleSignOut() {
+    try {
+      navigate('/', { replace: true })
+      signOut()
+      setProfileOpen(false)
+      setProfileError('')
+    } catch (error) {
+      setProfileError(error.message)
+    }
   }
 
   return (
@@ -60,8 +75,27 @@ export default function Header({ onOpenCart }) {
         </form>
         <div className="header-actions">
           <div className="delivery-pill"><Clock3 size={15} /><span><b>10 min</b><small>delivery</small></span></div>
-          <button className="icon-button profile-button" aria-label="Demo profile" onClick={() => setProfileOpen(!profileOpen)}><UserRound size={20} /></button>
-          {profileOpen && <div className="profile-popover"><strong>Your Dashora</strong><span>Quick checkout, no account needed.</span><Link to="/checkout" onClick={() => setProfileOpen(false)}>Continue to checkout</Link></div>}
+          <button className="icon-button profile-button" aria-label={user ? `Account menu for ${user.name}` : 'Account menu'} aria-expanded={profileOpen} onClick={() => { setProfileOpen(!profileOpen); setProfileError('') }}><UserRound size={20} /></button>
+          {profileOpen && (
+            <div className="profile-popover">
+              {user ? (
+                <>
+                  <strong>Hello, {user.name.split(' ')[0]}</strong>
+                  <span>{user.email}</span>
+                  <Link to="/profile" onClick={() => setProfileOpen(false)}>Customer profile</Link>
+                  <button className="profile-signout" onClick={handleSignOut}>Sign out</button>
+                </>
+              ) : (
+                <>
+                  <strong>Your Dashora account</strong>
+                  <span>Sign in to keep your details close.</span>
+                  <Link to="/signin" onClick={() => setProfileOpen(false)}>Sign in</Link>
+                  <Link to="/register" onClick={() => setProfileOpen(false)}>Create an account</Link>
+                </>
+              )}
+              {(profileError || storageError) && <span className="profile-error" role="alert">{profileError || storageError}</span>}
+            </div>
+          )}
           <button className="cart-button" onClick={onOpenCart} aria-label={`Open cart, ${itemCount} items`}>
             <ShoppingBag size={19} /><span className="cart-label">Cart</span>
             {itemCount > 0 && <span className="cart-count">{itemCount}</span>}

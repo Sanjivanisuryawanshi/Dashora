@@ -61,6 +61,8 @@ img { display: block; max-width: 100%; }
 .profile-popover { right: 48px; display: grid; gap: 8px; }
 .profile-popover span { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .profile-popover a { color: #566d32; font-size: 11px; font-weight: 700; }
+.profile-popover .profile-signout { justify-self: start; padding: 2px 0; color: #9c4c3a; background: transparent; border: 0; font-size: 11px; font-weight: 700; cursor: pointer; }
+.profile-popover .profile-error { padding-top: 5px; color: #a13d2a; }
 .cart-button { position: relative; display: flex; height: 41px; align-items: center; gap: 8px; padding: 0 13px; color: var(--white); background: var(--ink); border: 0; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform .2s, background .2s; }
 .cart-button:hover { background: #2b2845; transform: translateY(-1px); }
 .cart-count { position: absolute; top: -7px; right: -7px; display: grid; min-width: 19px; height: 19px; place-items: center; padding: 0 4px; color: var(--ink); background: var(--lime); border: 2px solid var(--paper); border-radius: 20px; font-size: 10px; font-weight: 800; animation: count-pop .25s ease-out; }
@@ -320,7 +322,7 @@ h1, h2, h3, p { margin-top: 0; }
   .brand-mark { width: 32px; height: 32px; }
   .header-actions { gap: 8px; margin-left: auto; }
   .delivery-pill { padding: 6px 8px; }
-  .delivery-pill > svg, .profile-button { display: none; }
+  .delivery-pill > svg { display: none; }
   .cart-button { height: 36px; gap: 6px; padding: 0 10px; }
   .cart-label { font-size: 10px; }
   .header-search { order: 2; height: 39px; flex: 1 0 100%; }

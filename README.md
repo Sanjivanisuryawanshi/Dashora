@@ -14,18 +14,19 @@ The app demonstrates the customer-facing flow for a neighbourhood grocery servic
 - Lucide React icons
 - Framer Motion animations
 - Browser localStorage for cart persistence
+- Browser-local demo accounts with Web Crypto PBKDF2 password hashing
 
 ## Folder structure
 
 ```text
 src/
   components/   Reusable header, hero, category, product, cart, and footer UI
-  context/      Cart state and browser persistence
+  context/      Cart and browser-local account state
   data/         Local category and product catalogue
-  hooks/        Cart access hook
-  pages/        Home, checkout, and order confirmation pages
+  hooks/        Cart and account access hooks
+  pages/        Home, authentication, customer profile, checkout, and confirmation
   styles/       Responsive application styling
-  utils/        Currency formatting
+  utils/        Currency formatting and browser-local password hashing
   App.jsx
   main.jsx
 ```
@@ -54,6 +55,8 @@ npm run preview
 - Add, increment, decrement, and remove cart items with item count, delivery fee, and totals
 - Cart saved in localStorage between page refreshes
 - Responsive slide-out cart drawer and accessible keyboard close
+- Account registration, sign-in, sign-out, and editable customer delivery profile
+- Passwords are salted and hashed with Web Crypto PBKDF2; the demo stores no plaintext password
 - Validated demo checkout, generated order ID, and order confirmation page
 - Responsive desktop, tablet, and mobile layouts; reduced-motion support
 
@@ -61,13 +64,14 @@ npm run preview
 
 - Product information is local sample data and is not connected to inventory.
 - Product and category photos are loaded from Unsplash and require an internet connection; image fallbacks are included for product cards and cart items.
+- Authentication is browser-local demo functionality, not a production identity system. Account records and the current session are stored in this browser’s localStorage; there is no server, email verification, password recovery, or cross-device sign-in. Do not reuse a real password or enter sensitive personal data.
 - Checkout is for demonstration only. It does not collect payment or create a real delivery.
-- User profile, authentication, order tracking, admin, and delivery management are not implemented.
+- Order tracking, admin, and delivery management are not implemented.
 
 ## Future development roadmap
 
-Build later capabilities independently: user authentication, a backend and product API, admin and inventory management, order history and live tracking, payments, product recommendations, and delivery-partner management.
+Build later capabilities independently: production backend authentication, a product API, admin and inventory management, order history and live tracking, payments, product recommendations, and delivery-partner management.
 
 ## Suggested Git branch strategy
 
-Start from `main` for the MVP. Create focused branches such as `feature/user-authentication`, `feature/backend-api`, `feature/admin-dashboard`, `feature/order-tracking`, `feature/payment-integration`, `feature/recommendation-system`, and `feature/delivery-management`. Merge each through review and tests without mixing unrelated features.
+The `userauth` branch adds browser-local demo authentication to the `main` MVP. For production authentication, replace the local provider with a backend or hosted identity provider before accepting real accounts. Continue with focused branches such as `feature/backend-api`, `feature/admin-dashboard`, `feature/order-tracking`, `feature/payment-integration`, `feature/recommendation-system`, and `feature/delivery-management`; merge each through review and tests without mixing unrelated features.

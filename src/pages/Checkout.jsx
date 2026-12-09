@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Clock3, ShieldCheck } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import useCart from '../hooks/useCart.js'
+import useAuth from '../hooks/useAuth.js'
 import formatCurrency from '../utils/formatCurrency.js'
 
 export default function Checkout() {
   const { items, subtotal, deliveryFee, total } = useCart()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
@@ -45,9 +47,9 @@ export default function Checkout() {
       <div className="checkout-layout">
         <form className="checkout-form" onSubmit={handleSubmit}>
           <div className="form-section-heading"><span className="step-number">01</span><div><h2>Delivery details</h2><p>Where should we bring your good stuff?</p></div></div>
-          <label className="field-label">Your name<input name="name" autoComplete="name" placeholder="e.g. Ananya Rao" minLength="2" required /></label>
-          <label className="field-label">Mobile number<div className="phone-input"><span>+91</span><input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxLength="10" required /></div></label>
-          <label className="field-label">Delivery address<textarea name="address" autoComplete="street-address" rows="3" placeholder="Flat / house number, street, landmark" minLength="8" required /></label>
+          <label className="field-label">Your name<input name="name" autoComplete="name" defaultValue={user?.name || ''} placeholder="e.g. Ananya Rao" minLength="2" required /></label>
+          <label className="field-label">Mobile number<div className="phone-input"><span>+91</span><input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" defaultValue={user?.phone || ''} placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxLength="10" required /></div></label>
+          <label className="field-label">Delivery address<textarea name="address" autoComplete="street-address" defaultValue={user?.address || ''} rows="3" placeholder="Flat / house number, street, landmark" minLength="8" required /></label>
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="demo-disclaimer"><ShieldCheck size={18} /><span><b>Safe demo checkout</b><small>No payment is collected and no delivery is initiated.</small></span></div>
           <button className="button button-dark place-order-button" type="submit">Place demo order <ArrowRight size={17} /></button>
