@@ -3,4 +3,6 @@ dist/
 .env
 .env.*
 !.env.example
+/backend/data/store.json
+/backend/data/*.tmp
 npm-debug.log*

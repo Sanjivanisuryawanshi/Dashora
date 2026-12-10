@@ -4,17 +4,20 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import useCart from '../hooks/useCart.js'
 import useAuth from '../hooks/useAuth.js'
 import formatCurrency from '../utils/formatCurrency.js'
+import { createOrder } from '../utils/orders.js'
 
 export default function Checkout() {
   const { items, subtotal, deliveryFee, total } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   if (items.length === 0) return <Navigate to="/" replace />
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (submitting) return
     setError('')
     const formData = new FormData(event.currentTarget)
     const customer = {
@@ -27,14 +30,18 @@ export default function Checkout() {
       return
     }
 
-    const order = {
-      id: `DS-${Date.now().toString().slice(-8)}`,
+    const orderDetails = {
       customer,
       items: items.map(({ id, name, detail, price, quantity }) => ({ id, name, detail, price, quantity })),
-      subtotal,
-      deliveryFee,
-      total,
-      estimatedMinutes: 10,
+    }
+    setSubmitting(true)
+    let order
+    try {
+      order = await createOrder(orderDetails)
+    } catch (requestError) {
+      setError(requestError.message)
+      setSubmitting(false)
+      return
     }
     sessionStorage.setItem('dashora-last-order', JSON.stringify(order))
     navigate('/order-confirmation', { state: { order } })
@@ -52,7 +59,7 @@ export default function Checkout() {
           <label className="field-label">Delivery address<textarea name="address" autoComplete="street-address" defaultValue={user?.address || ''} rows="3" placeholder="Flat / house number, street, landmark" minLength="8" required /></label>
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="demo-disclaimer"><ShieldCheck size={18} /><span><b>Safe demo checkout</b><small>No payment is collected and no delivery is initiated.</small></span></div>
-          <button className="button button-dark place-order-button" type="submit">Place demo order <ArrowRight size={17} /></button>
+          <button className="button button-dark place-order-button" type="submit" disabled={submitting}>{submitting ? 'Placing order…' : 'Place demo order'} <ArrowRight size={17} /></button>
         </form>
         <aside className="order-summary">
           <div className="summary-heading"><h2>Your basket</h2><span>{items.reduce((count, item) => count + item.quantity, 0)} items</span></div>
